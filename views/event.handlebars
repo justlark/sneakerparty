@@ -92,7 +92,7 @@
             <i class="fas fa-copy"></i> {{t "common.copy" }}
           </button>
         </li>
-        {{#if isFederated}}
+        {{#if isFederated}}{{#unless hideFediverse}}
         <li>
           <span class="fa-li fa-fw fediverse-icon"><img src="/images/fediverse-icon.svg" alt="Fediverse Icon" /></span>
           <span class="text-muted">{{ t "views.event.fediverselink" }}:</span>
@@ -101,7 +101,7 @@
             <i class="fas fa-copy"></i> {{t "common.copy" }}
           </button>
         </li>
-        {{/if}}
+        {{/unless}}{{/if}}
       </ul>
     </div> <!-- .card-body -->
   </div> <!-- .card#event__data -->
@@ -118,9 +118,11 @@
           <a target="_blank" href="http://maps.google.com/?q={{parsedLocation}}" class="button button--outline-secondary button--sm" title="{{t "views.event.location_hidden" }}">
             <i class="fas fa-map-marked"></i> {{t "views.event.showonGM" }}
           </a>
+          {{#unless hideOpenStreetMap}}
           <a target="_blank" href="https://www.openstreetmap.org/search?query={{parsedLocation}}" class="button button--outline-secondary button--sm" title="{{t "views.event.location_hidden" }}">
             <i class="fas fa-map-marked"></i> {{t "views.event.showonOM" }}
           </a>
+          {{/unless}}
         {{/if}}
       </div>
 

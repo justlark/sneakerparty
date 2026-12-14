@@ -21,6 +21,8 @@ export interface GathioConfig {
     is_federated: boolean;
     email_logo_url: string;
     show_kofi: boolean;
+    hide_fediverse: boolean;
+    hide_openstreetmap: boolean;
     show_public_event_list: boolean;
     max_comment_length: number;
     allow_comments_after_event_default: boolean;
@@ -55,6 +57,8 @@ interface FrontendConfig {
   isFederated: boolean;
   emailLogoUrl: string;
   showKofi: boolean;
+  hideFediverse: boolean;
+  hideOpenStreetMap: boolean;
   showPublicEventList: boolean;
   showInstanceInformation: boolean;
   maxCommentLength: number;
@@ -77,6 +81,8 @@ const defaultConfig: GathioConfig = {
     email_logo_url: "",
     show_public_event_list: false,
     show_kofi: false,
+    hide_fediverse: false,
+    hide_openstreetmap: false,
     max_comment_length: DEFAULT_MAX_COMMENT_LENGTH,
     allow_comments_after_event_default: true,
     mail_service: "none",
@@ -98,6 +104,8 @@ export const frontendConfig = (res: Response): FrontendConfig => {
       emailLogoUrl: defaultConfig.general.email_logo_url,
       showPublicEventList: defaultConfig.general.show_public_event_list,
       showKofi: defaultConfig.general.show_kofi,
+      hideFediverse: defaultConfig.general.hide_fediverse,
+      hideOpenStreetMap: defaultConfig.general.hide_openstreetmap,
       showInstanceInformation: false,
       maxCommentLength: getMaxCommentLength(),
       redirectToInstance: null,
@@ -114,6 +122,10 @@ export const frontendConfig = (res: Response): FrontendConfig => {
     emailLogoUrl: config.general.email_logo_url,
     showPublicEventList: !!config.general.show_public_event_list,
     showKofi: !!config.general.show_kofi,
+    // These only hide UI elements: federation itself is still controlled by
+    // is_federated.
+    hideFediverse: !!config.general.hide_fediverse,
+    hideOpenStreetMap: !!config.general.hide_openstreetmap,
     showInstanceInformation: !!config.static_pages?.length,
     maxCommentLength: getMaxCommentLength(config),
     redirectToInstance: getRedirectToInstanceUrl(config),

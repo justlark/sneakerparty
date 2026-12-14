@@ -20,6 +20,11 @@ email_logo_url = ""
 # Show a Ko-Fi box to donate money to Raphael (Gathio's creator) on the front
 # page.
 show_kofi = false
+# Hide the 'Fediverse address' line on event pages. This only hides it from the
+# page: federation itself is still controlled by is_federated.
+hide_fediverse = false
+# Hide the 'Show on OpenStreetMap' button on event pages.
+hide_openstreetmap = false
 # Show a list of events and groups on the front page which have been marked as
 # 'Display this event/group on the public event/group list'.
 show_public_event_list = false
