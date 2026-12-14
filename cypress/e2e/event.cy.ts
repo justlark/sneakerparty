@@ -1,5 +1,5 @@
 import eventData from "../fixtures/eventData.json";
-import crypto from "crypto";
+import { sha256Hex } from "../support/sha256";
 
 const toDatetimeLocalUTC = (date: Date) => date.toISOString().slice(0, 16);
 
@@ -426,12 +426,11 @@ describe("Events", () => {
           "contain.text",
           "Test Attendee (2 people)",
         );
-        const removalPasswordHash = crypto
-          .createHash("sha256")
-          .update(removalPassword)
-          .digest("hex");
-        const unattendLink = `/event/${this.eventID}/unattend/${removalPasswordHash}`;
-        cy.visit(unattendLink);
+        cy.window()
+          .then((win) => sha256Hex(win, String(removalPassword)))
+          .then((removalPasswordHash) => {
+            cy.visit(`/event/${this.eventID}/unattend/${removalPasswordHash}`);
+          });
         cy.get("#event__message").should(
           "contain.text",
           "You have been removed from this event.",

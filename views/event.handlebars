@@ -775,6 +775,11 @@ window.eventData = {{{ json jsonData }}};
         const rp = rpStore[eventID];
         if (rp) {
           url.searchParams.set('p', rp);
+          // The ?m= message param was stripped from the URL above, after its
+          // message was shown - put it back so the reloaded page shows it too
+          if (urlParams.has('m')) {
+            url.searchParams.set('m', urlParams.get('m'));
+          }
           window.location.replace(url.href);
         }
       } catch(e) { /* ignore */ }

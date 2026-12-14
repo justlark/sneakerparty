@@ -1,3 +1,5 @@
+import { sha256Hex } from "../support/sha256";
+
 /** Visit a URL as a fresh visitor with no stored tokens. */
 function visitFresh(url: string) {
   cy.visit(url, {
@@ -265,17 +267,6 @@ describe("Custom RSVP Questions", () => {
   });
 
   describe("Standalone answers form", () => {
-    // The answers link is keyed on a SHA-256 hash of the attendee's removal
-    // password, mirroring what the server puts in the fediverse DM
-    const sha256Hex = (win: Cypress.AUTWindow, input: string) =>
-      win.crypto.subtle
-        .digest("SHA-256", new TextEncoder().encode(input))
-        .then((buffer) =>
-          Array.from(new Uint8Array(buffer))
-            .map((byte) => byte.toString(16).padStart(2, "0"))
-            .join(""),
-        );
-
     beforeEach(function () {
       fillBaseEventForm();
       cy.get("#addCustomQuestionButton").click();
@@ -303,6 +294,8 @@ describe("Custom RSVP Questions", () => {
       cy.get("form#attendEventForm").submit();
       cy.get(".attendeesList").should("contain.text", "Late Answerer");
 
+      // The answers link is keyed on a SHA-256 hash of the attendee's removal
+      // password, mirroring what the server puts in the fediverse DM
       cy.get("@removalPassword").then((removalPassword) => {
         cy.window()
           .then((win) => sha256Hex(win, String(removalPassword)))
@@ -317,8 +310,9 @@ describe("Custom RSVP Questions", () => {
       cy.get('select[name^="customQuestionAnswer-"]').select("Red");
       cy.get("form").submit();
 
-      // Redirected to the event page with the confirmation message
-      cy.url().should("include", "m=answers");
+      // Redirected to the event page with the confirmation message. (Not
+      // checking for ?m=answers in the URL: the page strips it once read.)
+      cy.location("pathname").should("eq", `/${this.eventID}`);
       cy.contains("Your answers have been sent to the event host").should(
         "be.visible",
       );
