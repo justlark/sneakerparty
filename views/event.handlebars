@@ -602,6 +602,15 @@ window.eventData = {{{ json jsonData }}};
     const eventID = $('#eventName').attr('data-event-id');
     const url = new URL(window.location.href);
     const urlParams = new URLSearchParams(window.location.search);
+    // The ?m= message param is stripped from the URL once its message has been
+    // shown (below). Anything that reloads the page must put it back, or the
+    // reloaded page won't show the message.
+    const withMessageParam = (target) => {
+      if (urlParams.has('m')) {
+        target.searchParams.set('m', urlParams.get('m'));
+      }
+      return target;
+    };
     if (urlParams.has('e')) {
       $.ajax({
         type: "POST",
@@ -617,7 +626,7 @@ window.eventData = {{{ json jsonData }}};
           removeStoredToken(eventID);
           // Remove the token from the URL
           url.searchParams.delete('e');
-          window.location = url.href;
+          window.location = withMessageParam(url).href;
         }
       });
     } else if (getStoredToken(eventID)) {
@@ -631,7 +640,9 @@ window.eventData = {{{ json jsonData }}};
             // Redirect to the same URL with the editing token in the URL
             // We reload the page to force the server to load a page with
             // the editing form accessible.
-            window.location.search = `?e=${editToken}`;
+            window.location.search = withMessageParam(
+              new URL(`?e=${editToken}`, window.location.href),
+            ).search;
           }
         },
         error: function(response, status, xhr) {
@@ -775,12 +786,7 @@ window.eventData = {{{ json jsonData }}};
         const rp = rpStore[eventID];
         if (rp) {
           url.searchParams.set('p', rp);
-          // The ?m= message param was stripped from the URL above, after its
-          // message was shown - put it back so the reloaded page shows it too
-          if (urlParams.has('m')) {
-            url.searchParams.set('m', urlParams.get('m'));
-          }
-          window.location.replace(url.href);
+          window.location.replace(withMessageParam(url).href);
         }
       } catch(e) { /* ignore */ }
     })();
