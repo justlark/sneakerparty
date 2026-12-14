@@ -775,10 +775,17 @@ ul#sidebar__nav a {
 
 .eventInformation {
   margin-left: 1.6em;
+  margin-bottom: 0;
 }
 
 .eventInformation > li {
   margin-bottom: 0.8em;
+}
+
+/* Space only goes between the lines, so the card's padding is even above and
+   below the list, whichever line is last (lines can be hidden by config) */
+.eventInformation > li:last-child {
+  margin-bottom: 0;
 }
 
 .hidden-section {
