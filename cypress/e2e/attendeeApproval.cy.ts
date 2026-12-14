@@ -44,7 +44,7 @@ describe("Attendee Approval Feature", () => {
 
     it("shows approveRegistrationsCheckbox only when joinCheckbox checked", () => {
       cy.visit("/new");
-      cy.get("#showNewEventFormButton").click();
+      cy.showNewForm("event");
 
       // Initially joinCheckbox is unchecked, approval checkbox should be hidden
       cy.get("#joinCheckbox").should("not.be.checked");
@@ -74,7 +74,7 @@ describe("Attendee Approval Feature", () => {
     beforeEach(() => {
       // Create event WITHOUT approval required
       cy.visit("/new");
-      cy.get("#showNewEventFormButton").click();
+      cy.showNewForm("event");
 
       cy.get("#eventName").type("No Approval Event");
       cy.get("#eventLocation").type("456 Public Street");
@@ -94,9 +94,8 @@ describe("Attendee Approval Feature", () => {
       // Do NOT check approveRegistrationsCheckbox
 
       cy.get("#newEventFormSubmit").click();
-      cy.url({ timeout: 10000 }).should("not.include", "/new");
-
-      cy.url().then((url) => {
+      // Wait for the new page to load, and get the new event ID from the URL
+      cy.waitForCreatedPage().then((url) => {
         const [eventID, editToken] = url.split("/").pop()!.split("?");
         cy.wrap(eventID).as("eventID");
         cy.wrap(editToken.slice(2)).as("editToken");

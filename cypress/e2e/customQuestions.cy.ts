@@ -10,7 +10,7 @@ function visitFresh(url: string) {
 describe("Custom RSVP Questions", () => {
   const openNewEventForm = () => {
     cy.visit("/new");
-    cy.get("#showNewEventFormButton").click();
+    cy.showNewForm("event");
   };
 
   /**
@@ -46,8 +46,8 @@ describe("Custom RSVP Questions", () => {
 
   const submitEventForm = () => {
     cy.get("#newEventFormSubmit").click();
-    cy.url({ timeout: 10000 }).should("not.include", "/new");
-    cy.url().then((url) => {
+    // Wait for the new page to load, and get the new event ID from the URL
+    cy.waitForCreatedPage().then((url) => {
       const [eventID, editToken] = url.split("/").pop()!.split("?");
       cy.wrap(eventID).as("eventID");
       cy.wrap(editToken.slice(2)).as("editToken");

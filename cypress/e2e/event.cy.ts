@@ -6,7 +6,7 @@ const toDatetimeLocalUTC = (date: Date) => date.toISOString().slice(0, 16);
 describe("Events", () => {
   beforeEach(() => {
     cy.visit("/new");
-    cy.get("#showNewEventFormButton").click();
+    cy.showNewForm("event");
 
     cy.get("#eventName").type(eventData.eventName);
     cy.get("#eventLocation").type(eventData.eventLocation);
@@ -40,11 +40,8 @@ describe("Events", () => {
     // Submit the form
     cy.get("#newEventFormSubmit").click();
 
-    // Wait for the new page to load
-    cy.url({ timeout: 10000 }).should("not.include", "/new");
-
-    // Get the new event ID from the URL
-    cy.url().then((url) => {
+    // Wait for the new page to load, and get the new event ID from the URL
+    cy.waitForCreatedPage().then((url) => {
       const [eventID, editToken] = url.split("/").pop().split("?");
       cy.wrap(eventID).as("eventID");
       cy.wrap(editToken).as("editToken");
@@ -189,9 +186,9 @@ describe("Events", () => {
 
   it("responds correctly to ActivityPub webfinger requests", function () {
     cy.request({
-      url: `/.well-known/webfinger?resource=acct:${
-        this.eventID
-      }@${Cypress.env("CYPRESS_DOMAIN")}`,
+      url: `/.well-known/webfinger?resource=acct:${this.eventID}@${
+        new URL(Cypress.config("baseUrl")!).host
+      }`,
       headers: {
         Accept:
           'application/ld+json; profile="https://www.w3.org/ns/activitystreams"',

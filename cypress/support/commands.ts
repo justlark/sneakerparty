@@ -39,6 +39,8 @@
 // eslint-disable-next-line @typescript-eslint/no-namespace
 declare namespace Cypress {
   interface Chainable<Subject> {
+    showNewForm(form: "event" | "group"): Chainable<Subject>;
+    waitForCreatedPage(): Chainable<string>;
     createGroup(
       groupData: {
         eventGroupName: string;
@@ -63,9 +65,31 @@ declare namespace Cypress {
   }
 }
 
+const NEW_FORMS = {
+  event: ["#showNewEventFormButton", "#newEventFormContainer"],
+  group: ["#showNewEventGroupFormButton", "#newEventGroupFormContainer"],
+} as const;
+
+// Show one of the forms on /new. The tab buttons only work once Alpine has
+// initialised, and a click before that is silently lost, leaving the form
+// hidden. Alpine adds the button--secondary class to the buttons when it
+// initialises, so wait for that before clicking.
+Cypress.Commands.add("showNewForm", (form) => {
+  const [button, container] = NEW_FORMS[form];
+  cy.get(button).should("have.class", "button--secondary").click();
+  cy.get(container).should("be.visible");
+});
+
+// After submitting a new event or group, wait for its page to load and yield
+// its URL. Waiting for "/<id>?e=<token>" rather than just "not /new" makes sure
+// the URL is the one we're about to split for the ID and edit token.
+Cypress.Commands.add("waitForCreatedPage", () =>
+  cy.url({ timeout: 10000 }).should("match", /\/[^/?]+\?e=[^&]+$/),
+);
+
 Cypress.Commands.add("createEventWithApproval", (eventData) => {
   cy.visit("/new");
-  cy.get("#showNewEventFormButton").click();
+  cy.showNewForm("event");
 
   cy.get("#eventName").type(eventData.eventName);
   cy.get("#eventLocation").type(eventData.eventLocation);
@@ -92,11 +116,8 @@ Cypress.Commands.add("createEventWithApproval", (eventData) => {
 
   cy.get("#newEventFormSubmit").click();
 
-  // Wait for the new page to load
-  cy.url({ timeout: 10000 }).should("not.include", "/new");
-
-  // Get the new event ID from the URL
-  cy.url().then((url) => {
+  // Wait for the new page to load, and get the new event ID from the URL
+  cy.waitForCreatedPage().then((url) => {
     const [eventID, editToken] = url.split("/").pop()!.split("?");
     cy.wrap(eventID).as("eventID");
     cy.wrap(editToken.slice(2)).as("editToken");
@@ -105,7 +126,7 @@ Cypress.Commands.add("createEventWithApproval", (eventData) => {
 
 Cypress.Commands.add("createGroup", (groupData, isPublic) => {
   cy.visit("/new");
-  cy.get("#showNewEventGroupFormButton").click();
+  cy.showNewForm("group");
 
   // Fill in the form
   cy.get("#eventGroupName").type(groupData.eventGroupName);
@@ -121,11 +142,8 @@ Cypress.Commands.add("createGroup", (groupData, isPublic) => {
   // Submit the form
   cy.get("#newEventGroupForm").submit();
 
-  // Wait for the new page to load
-  cy.url({ timeout: 10000 }).should("not.include", "/new");
-
-  // Get the new group ID from the URL
-  cy.url().then((url) => {
+  // Wait for the new page to load, and get the new group ID from the URL
+  cy.waitForCreatedPage().then((url) => {
     const [groupID, editToken] = url.split("/").pop().split("?");
     cy.wrap(groupID).as("groupID");
     cy.wrap(editToken.slice(2)).as("editToken");
