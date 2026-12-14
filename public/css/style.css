@@ -783,8 +783,19 @@ ul#sidebar__nav a {
 }
 
 /* Space only goes between the lines, so the card's padding is even above and
-   below the list, whichever line is last (lines can be hidden by config) */
-.eventInformation > li:last-child {
+   below the list, whichever line is last (lines can be hidden by config). The
+   last line can also end in a paragraph, like the group feed link's
+   description, whose bottom margin would add the same gap. */
+.eventInformation > li:last-child,
+.eventInformation > li:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* Likewise for the Markdown description on event and group pages: drop the
+   bottom margin of its last paragraph (or list, quote etc.), and of the last
+   paragraph inside that, so the card's padding is even above and below it */
+#eventDescription .card-body > :last-child,
+#eventDescription .card-body > :last-child > :last-child {
   margin-bottom: 0;
 }
 
