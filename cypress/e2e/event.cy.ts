@@ -439,6 +439,75 @@ describe("Events", () => {
         cy.get("#eventAttendees").should("contain.text", "No attendees yet!");
       });
   });
+  describe("RSVP buttons", function () {
+    // View the event as a guest (not in editing mode), with a description tall
+    // enough that the buttons' resting place starts well below the fold
+    beforeEach(function () {
+      cy.visit(`/${this.eventID}`, {
+        onBeforeLoad: (win) => win.localStorage.clear(),
+      });
+      cy.get("#eventDescription .card-body").then(($body) => {
+        $body.append('<div style="height: 2000px"></div>');
+      });
+    });
+
+    it("on mobile, sticks Add me to the bottom of the viewport until it reaches its place", function () {
+      cy.viewport(375, 667);
+      cy.get("#attendEvent").should("have.css", "position", "sticky");
+      cy.get("#unattendEvent").should("have.css", "position", "static");
+      // Stuck to the bottom (bottom: 0.75rem) on load
+      cy.window().then((win) => {
+        cy.get("#attendEvent").should(($button) => {
+          const rect = $button[0].getBoundingClientRect();
+          expect(rect.bottom).to.be.closeTo(win.innerHeight - 12, 1);
+        });
+      });
+      // Scrolled past its place, it rests between the description and the
+      // attendee list, with Remove me below it
+      cy.get("#eventAttendees").scrollIntoView();
+      cy.window().then((win) => {
+        cy.get("#attendEvent").then(($attend) => {
+          const attend = $attend[0].getBoundingClientRect();
+          expect(attend.bottom).to.be.lessThan(win.innerHeight - 12);
+          const description = win.document
+            .querySelector("#eventDescription")!
+            .getBoundingClientRect();
+          const unattend = win.document
+            .querySelector("#unattendEvent")!
+            .getBoundingClientRect();
+          const attendees = win.document
+            .querySelector("#eventAttendees")!
+            .getBoundingClientRect();
+          expect(attend.top).to.be.at.least(description.bottom);
+          expect(unattend.top).to.be.at.least(attend.bottom);
+          expect(attendees.top).to.be.at.least(unattend.bottom);
+        });
+      });
+    });
+
+    it("on desktop, shows Add me and Remove me in a bar above the description that sticks to the top", function () {
+      cy.get("#event__rsvp").should("have.css", "position", "sticky");
+      cy.get("#attendEvent").then(($attend) => {
+        const attend = $attend[0].getBoundingClientRect();
+        cy.get("#unattendEvent").should(($unattend) => {
+          const unattend = $unattend[0].getBoundingClientRect();
+          expect(unattend.top).to.be.closeTo(attend.top, 1);
+          expect(unattend.left).to.be.greaterThan(attend.right);
+        });
+        cy.get("#eventDescription").should(($description) => {
+          expect($description[0].getBoundingClientRect().top).to.be.at.least(
+            attend.bottom,
+          );
+        });
+      });
+      // Stuck just below the top of the viewport (top: 0.75rem)
+      cy.scrollTo("bottom");
+      cy.get("#event__rsvp").should(($bar) => {
+        expect($bar[0].getBoundingClientRect().top).to.be.closeTo(12, 1);
+      });
+    });
+  });
+
   describe("Query string editing tokens", function () {
     it("given a valid editing token is in the URL, should add it to localStorage", function () {
       cy.visit(`/${this.eventID}?${this.editToken}`).then(() => {

@@ -393,7 +393,10 @@ body > #container {
 
 #container > #content {
   flex: 1;
-  overflow: hidden;
+  /* Clips like hidden (e.g. the header image to the rounded corners), but
+     isn't a scroll container, which would stop position: sticky working for
+     anything inside, like the event page's RSVP buttons */
+  overflow: clip;
   border: 1px solid var(--color-grey-90);
   background: #fff;
   display: flex;
@@ -841,23 +844,91 @@ li.hidden-attendee .attendee-name {
   color: #dc3545;
 }
 
-#eventAttendees h5 {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-#eventAttendees h5 .button--group {
-  margin-top: 0.5rem;
+/* RSVP BUTTONS
+   On mobile, "Add me" is a big pill stuck to the bottom of the viewport until
+   the user scrolls down to its own place, between the description and the
+   attendee list, where it comes to rest; "Remove me" sits still below it. On
+   desktop the two buttons float side by side above the description and
+   stick to the top of the viewport. */
+
+/* The wrapper generates no box on mobile, so the buttons' containing block
+   is .h-event, which starts at the top of the page: "Add me" can then stick
+   from the moment the page loads */
+#event__rsvp {
+  display: contents;
 }
 
-@media (min-width: 576px) {
-  #eventAttendees h5 {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+#event__rsvp #attendEvent {
+  display: block;
+  width: 100%;
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 10;
+  height: 3.25rem;
+  line-height: 3.25rem;
+  border-radius: 3.25rem;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  margin-bottom: 0.75rem;
+}
+
+#event__rsvp #unattendEvent {
+  display: block;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+/* Keep keyboard focus and anchor targets out from under the sticky button */
+html:has(#event__rsvp) {
+  scroll-padding-bottom: 5rem;
+}
+
+@media (min-width: 768px) {
+  /* The bar comes after the description in the DOM (its place on mobile), so
+     reorder: everything from the description on moves after the bar */
+  .h-event {
+    display: flex;
+    flex-direction: column;
   }
-  #eventAttendees h5 .button--group {
-    margin-top: 0;
+
+  .h-event > #eventDescription,
+  .h-event > #eventDescription ~ * {
+    order: 1;
+  }
+
+  /* No backing: the buttons float over the content as it scrolls under them,
+     like the mobile pill */
+  .h-event > #event__rsvp {
+    order: 0;
+    display: flex;
+    gap: 0.5rem;
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    margin-bottom: 1.5rem;
+    /* The row spans the page's width, so let clicks through its empty parts
+       to the content scrolling under it */
+    pointer-events: none;
+  }
+
+  #event__rsvp #attendEvent,
+  #event__rsvp #unattendEvent {
+    display: inline-block;
+    position: static;
+    width: auto;
+    pointer-events: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    margin: 0;
+    height: 2.75rem;
+    line-height: 2.75rem;
+    border-radius: 2.75rem;
+    font-size: 1.05rem;
+    padding: 0 1.25rem;
+  }
+
+  html:has(#event__rsvp) {
+    scroll-padding-bottom: 0;
+    scroll-padding-top: 4.5rem;
   }
 }
 
