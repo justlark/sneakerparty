@@ -23,7 +23,7 @@ describe("Redirect to another instance", () => {
       show_public_event_list: false,
     });
     cy.visit("/about");
-    cy.get("#sidebar__nav")
+    cy.get("#site-nav__links")
       .find("a.button--primary")
       .should("have.attr", "href", "https://gath.io/new");
   });
@@ -46,7 +46,7 @@ describe("Redirect to another instance", () => {
       expect(response.status).to.eq(200);
     });
     cy.visit("/");
-    cy.get("#sidebar__nav")
+    cy.get("#site-nav__links")
       .find("a.button--primary")
       .should("have.attr", "href", "/new");
   });
@@ -67,7 +67,7 @@ describe("Redirect to another instance", () => {
       expect(response.status).to.eq(200);
     });
     cy.visit("/");
-    cy.get("#sidebar__nav")
+    cy.get("#site-nav__links")
       .find("a.button--primary")
       .should("have.attr", "href", "/new");
   });

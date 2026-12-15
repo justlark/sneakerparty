@@ -385,14 +385,14 @@ body > #container {
   min-height: 100vh;
   width: 100%;
   max-width: 75rem;
-  display: grid;
   margin: 0 auto;
-  grid-template-columns: 1fr;
-  grid-template-rows: min-content auto;
+  display: flex;
+  flex-direction: column;
   padding: 0;
 }
 
 #container > #content {
+  flex: 1;
   overflow: hidden;
   border: 1px solid var(--color-grey-90);
   background: #fff;
@@ -419,7 +419,8 @@ body > #container {
   margin-top: auto;
   border-top: 1px solid #e0e0e0;
   text-align: center;
-  padding: 0.25rem 0;
+  /* No top padding: the site nav opens the footer and has its own */
+  padding: 0 0 0.25rem;
   background: var(--color-grey-99);
 }
 
@@ -430,11 +431,12 @@ body > #container {
 @media (min-width: 768px) {
   body > #container {
     padding: 1rem;
-    grid-template-columns: 1fr 4fr;
-    grid-template-rows: auto;
-    gap: 1rem;
   }
+  /* The width the content had beside the old sidebar column (a 1fr 4fr grid
+     with a 1rem gap), now centered */
   #container > #content {
+    width: calc((100% - 1rem) * 4 / 5);
+    align-self: center;
     border-radius: 1rem;
     box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
   }
@@ -444,33 +446,45 @@ body > #container {
 }
 
 @media (min-width: 992px) {
-  body > #container {
-    grid-template-columns: 1fr 5fr;
+  /* Likewise for the old 1fr 5fr grid */
+  #container > #content {
+    width: calc((100% - 1rem) * 5 / 6);
   }
 }
 
-/* SIDEBAR */
+/* SITE NAV (in the footer) */
 
-#sidebar h1 {
+.site-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  /* Less at the top, where the wordmark's font already leaves space above
+     the letters, so the stack looks centred */
+  padding: 0.75rem 1rem 1rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-grey-90);
+}
+
+.site-nav__logo {
   font-family: "Fredoka", sans-serif;
   font-weight: 700;
   font-optical-sizing: auto;
   font-style: normal;
-  text-align: center;
   letter-spacing: -0.5px;
-  font-size: 3rem;
-  color: transparent !important;
-  margin-bottom: 1rem;
-}
-
-#sidebar h1 a {
+  font-size: 2.5rem;
+  /* An inline-block with room below the baseline, so the text-clipped
+     background covers the descender of the "g" */
+  display: inline-block;
+  line-height: 1;
+  padding-bottom: 0.15em;
   background: rgb(69, 69, 69);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent !important;
 }
 
-#sidebar h1 a:hover {
+.site-nav__logo:hover {
   text-decoration: none;
   background: linear-gradient(
     to right,
@@ -484,47 +498,25 @@ body > #container {
   color: transparent !important;
 }
 
-ul#sidebar__nav {
-  padding: 0;
-  margin: 0;
+ul.site-nav__links {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-bottom: 0.5rem;
-}
-
-ul#sidebar__nav li {
-  padding: 0 1rem 0.5rem 1rem;
-  text-align: center;
-}
-
-ul#sidebar__nav a {
-  display: block;
-  width: 100%;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 
 @media (min-width: 768px) {
-  #sidebar {
-    padding-top: 1rem;
-  }
-  ul#sidebar__nav {
-    flex-direction: column;
-  }
-  ul#sidebar__nav li {
-    width: 100%;
-    padding: 0 0 0.5rem 0;
-  }
-  ul#sidebar__nav li:has(a:not(.button)):not(:last-child) {
-    border-bottom: 1px solid #e0e0e0;
-  }
-
-  .sidebar-sticky-wrapper {
-    position: -webkit-sticky;
-    position: sticky;
-    top: 1rem;
+  .site-nav {
+    flex-direction: row;
+    justify-content: center;
+    gap: 1.5rem;
+    /* In a row the wordmark and button are centred on each other, so the
+       padding is even */
+    padding: 1rem;
   }
 }
 

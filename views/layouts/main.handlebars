@@ -54,12 +54,10 @@
 
   <body>
     <div id="container">
-      <header id="sidebar">
-        {{>sidebar}}
-      </header>
       <section id="content" {{#if editingEnabled}}class="content--editing"{{/if}}>
         {{{body}}}
         <footer>
+          {{>siteNav}}
           {{#if showInstanceInformation}}
             <p class="small text-muted">
               <strong>{{siteName}}</strong>

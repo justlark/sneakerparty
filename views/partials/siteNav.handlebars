@@ -1,7 +1,7 @@
-<div class="sidebar-sticky-wrapper">
-    <h1><a href="/">gathio</a></h1>
+<nav class="site-nav">
+    <a class="site-nav__logo" href="/">gathio</a>
 
-    <ul id="sidebar__nav">
+    <ul class="site-nav__links" id="site-nav__links">
         {{#if redirectToInstance}}
             <li><a class="button button--primary" href="{{redirectToInstance}}/new" rel="noopener noreferrer"><i class="far fa-calendar-plus"></i> {{t "views.partials.sidebar.createevent" }}</a></li>
         {{else}}
@@ -12,4 +12,4 @@
             <li><a href="/about">{{t "views.partials.sidebar.about" }}</a></li>
         {{/if}}
     </ul>
-</div>
+</nav>
