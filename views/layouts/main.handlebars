@@ -74,9 +74,17 @@
               {{/each}}
             </p>
           {{/if}}
-          <p class="small text-muted">
-            {{{t "views.layouts.main.footnote" }}}
-          </p>
+          {{#if customFooter}}
+            {{#if footerHtml}}
+              <p class="small text-muted">
+                {{{footerHtml}}}
+              </p>
+            {{/if}}
+          {{else}}
+            <p class="small text-muted">
+              {{{t "views.layouts.main.footnote" }}}
+            </p>
+          {{/if}}
         </footer>
       </section>
   </div>

@@ -28,6 +28,12 @@ hide_openstreetmap = false
 # Show a list of events and groups on the front page which have been marked as
 # 'Display this event/group on the public event/group list'.
 show_public_event_list = false
+# Replace the 'Gathio version … · GitHub · Made with <3 by …' line in the
+# footer with your own HTML. {{version}} and {{siteName}} are replaced with the
+# Gathio version and site_name. Set to "" to hide the line, or leave it unset
+# to keep the default.
+# For example:
+# footer_html = '<strong>Gathio</strong> version {{version}} &middot; <a href="https://example.com">About us</a>'
 # Maximum number of characters allowed in an event comment or reply.
 max_comment_length = 5000
 # Whether the 'Keep comments open after the event ends' option is on

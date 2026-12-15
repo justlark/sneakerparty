@@ -29,6 +29,7 @@ export interface GathioConfig {
     mail_service: "nodemailer" | "sendgrid" | "mailgun" | "none";
     creator_email_addresses: string[];
     redirect_to_instance?: string;
+    footer_html?: string;
   };
   database: {
     mongodb_url: string;
@@ -66,6 +67,8 @@ interface FrontendConfig {
   allowCommentsAfterEventDefault: boolean;
   staticPages?: StaticPage[];
   version: string;
+  footerHtml: string | null;
+  customFooter: boolean;
 }
 
 export const DEFAULT_MAX_COMMENT_LENGTH = 5000;
@@ -96,6 +99,7 @@ const defaultConfig: GathioConfig = {
 
 export const frontendConfig = (res: Response): FrontendConfig => {
   const config = res.locals.config;
+  const version = process.env.npm_package_version || "unknown";
   if (!config) {
     return {
       domain: defaultConfig.general.domain,
@@ -112,9 +116,12 @@ export const frontendConfig = (res: Response): FrontendConfig => {
       allowCommentsAfterEventDefault:
         defaultConfig.general.allow_comments_after_event_default,
       staticPages: [],
-      version: process.env.npm_package_version || "unknown",
+      version,
+      footerHtml: null,
+      customFooter: false,
     };
   }
+  const footerHtml = getFooterHtml(config, version);
   return {
     domain: config.general.domain,
     siteName: config.general.site_name,
@@ -135,8 +142,26 @@ export const frontendConfig = (res: Response): FrontendConfig => {
     allowCommentsAfterEventDefault:
       config.general.allow_comments_after_event_default !== false,
     staticPages: config.static_pages,
-    version: process.env.npm_package_version || "unknown",
+    version,
+    footerHtml,
+    customFooter: footerHtml !== null,
   };
+};
+
+// Custom HTML for the footer line which credits Gathio, or null to use the
+// default (translated) one. An empty string means the line is hidden. The
+// value comes from the instance admin, so it is rendered unescaped.
+export const getFooterHtml = (
+  config: Pick<GathioConfig, "general"> | null = null,
+  version: string = process.env.npm_package_version || "unknown",
+): string | null => {
+  const value = config?.general.footer_html;
+  if (typeof value !== "string") {
+    return null;
+  }
+  return value
+    .replace(/\{\{ ?version ?\}\}/g, () => version)
+    .replace(/\{\{ ?siteName ?\}\}/g, () => config?.general.site_name ?? "");
 };
 
 export const getMaxCommentLength = (

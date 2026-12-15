@@ -21,6 +21,7 @@ Gathio is configured through a config file located at `config/config.toml`. The 
 | `mail_service`                       | "nodemailer"          | Which mail service to use to send emails to hosts and attendees. Options are 'nodemailer' or 'sendgrid'.                                                                                                                                              |
 | `creator_email_addresses`            | []                    | An array of email addresses which are permitted to create events. If this is empty, anyone can create events. For example: ["test@test.com", "admin@test.com"]                                                                                        |
 | `redirect_to_instance`               | ""                    | The URL of another Gathio instance to send would-be event creators to. See below. For example: "https://gath.io"                                                                                                                                      |
+| `footer_html`                        | (unset)               | HTML which replaces the 'Gathio version … · GitHub · Made with ♥ by …' line in the footer. `{{version}}` and `{{siteName}}` are replaced with the Gathio version and `site_name`. Set to "" to hide the line; leave unset to keep the default.       |
 
 ### Pointing people at another instance
 
