@@ -485,8 +485,9 @@ describe("Events", () => {
       });
     });
 
-    it("on desktop, shows Add me and Remove me in a bar above the description that sticks to the top", function () {
-      cy.get("#event__rsvp").should("have.css", "position", "sticky");
+    it("on desktop, shows Add me and Remove me side by side above the description, not sticky", function () {
+      cy.get("#event__rsvp").should("have.css", "position", "static");
+      cy.get("#attendEvent").should("have.css", "position", "static");
       cy.get("#attendEvent").then(($attend) => {
         const attend = $attend[0].getBoundingClientRect();
         cy.get("#unattendEvent").should(($unattend) => {
@@ -500,10 +501,10 @@ describe("Events", () => {
           );
         });
       });
-      // Stuck just below the top of the viewport (top: 0.75rem)
+      // Scrolls away with the page
       cy.scrollTo("bottom");
-      cy.get("#event__rsvp").should(($bar) => {
-        expect($bar[0].getBoundingClientRect().top).to.be.closeTo(12, 1);
+      cy.get("#attendEvent").should(($attend) => {
+        expect($attend[0].getBoundingClientRect().bottom).to.be.lessThan(0);
       });
     });
   });

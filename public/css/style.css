@@ -848,8 +848,8 @@ li.hidden-attendee .attendee-name {
    On mobile, "Add me" is a big pill stuck to the bottom of the viewport until
    the user scrolls down to its own place, between the description and the
    attendee list, where it comes to rest; "Remove me" sits still below it. On
-   desktop the two buttons float side by side above the description and
-   stick to the top of the viewport. */
+   desktop the two buttons sit side by side above the description, and don't
+   stick. */
 
 /* The wrapper generates no box on mobile, so the buttons' containing block
    is .h-event, which starts at the top of the page: "Add me" can then stick
@@ -884,8 +884,9 @@ html:has(#event__rsvp) {
 }
 
 @media (min-width: 768px) {
-  /* The bar comes after the description in the DOM (its place on mobile), so
-     reorder: everything from the description on moves after the bar */
+  /* The buttons come after the description in the DOM (their place on
+     mobile), so reorder: everything from the description on moves after
+     them */
   .h-event {
     display: flex;
     flex-direction: column;
@@ -896,19 +897,11 @@ html:has(#event__rsvp) {
     order: 1;
   }
 
-  /* No backing: the buttons float over the content as it scrolls under them,
-     like the mobile pill */
   .h-event > #event__rsvp {
     order: 0;
     display: flex;
     gap: 0.5rem;
-    position: sticky;
-    top: 0.75rem;
-    z-index: 10;
     margin-bottom: 1.5rem;
-    /* The row spans the page's width, so let clicks through its empty parts
-       to the content scrolling under it */
-    pointer-events: none;
   }
 
   #event__rsvp #attendEvent,
@@ -916,8 +909,7 @@ html:has(#event__rsvp) {
     display: inline-block;
     position: static;
     width: auto;
-    pointer-events: auto;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: none;
     margin: 0;
     height: 2.75rem;
     line-height: 2.75rem;
@@ -928,7 +920,6 @@ html:has(#event__rsvp) {
 
   html:has(#event__rsvp) {
     scroll-padding-bottom: 0;
-    scroll-padding-top: 4.5rem;
   }
 }
 
